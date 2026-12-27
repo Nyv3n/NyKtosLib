@@ -1,5 +1,21 @@
 pluginManagement {
     includeBuild 'build-logic'
+    repositories {
+        gradlePluginPortal()
+        // The Java Downgrader, see build-logic/settings.gradle. Both builds have to find it.
+        ivy {
+            url = 'https://github.com/Nyv3n/NyktosJavaDowngrader/releases/download'
+            patternLayout {
+                artifact 'v[revision]/[module]-[revision].[ext]'
+            }
+            metadataSources {
+                artifact()
+            }
+            content {
+                includeModule 'dev.nyven.nyktos.downgrader', 'nyktos-downgrader-gradle-plugin'
+            }
+        }
+    }
 }
 
 plugins {

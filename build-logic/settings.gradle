@@ -1,6 +1,19 @@
 dependencyResolutionManagement {
     repositories {
         mavenCentral()
+        // The Java Downgrader is published as a GitHub release.
+        ivy {
+            url = 'https://github.com/Nyv3n/NyktosJavaDowngrader/releases/download'
+            patternLayout {
+                artifact 'v[revision]/[module]-[revision].[ext]'
+            }
+            metadataSources {
+                artifact()
+            }
+            content {
+                includeModule 'dev.nyven.nyktos.downgrader', 'nyktos-downgrader-gradle-plugin'
+            }
+        }
     }
     versionCatalogs {
         libs {

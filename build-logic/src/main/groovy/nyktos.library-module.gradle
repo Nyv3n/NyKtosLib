@@ -1,8 +1,7 @@
 // Settings of a module that is part of the library.
-import dev.nyven.nyktos.build.CheckJavaApi
-
 plugins {
     id 'nyktos.java-base'
+    id 'dev.nyven.nyktos.downgrader'
 }
 
 def libs = extensions.getByType(VersionCatalogsExtension).named('libs')
@@ -34,16 +33,12 @@ tasks.named('javadoc', Javadoc) {
     onlyIf('the module has a type to document') { source.any { it.name != 'package-info.java' } }
 }
 
-// The library runs on Java 11 after conversion. The compiler only knows Java 21, so this task finds
-// calls to newer JDK methods.
-def checkJavaApi = tasks.register('checkJavaApi', CheckJavaApi) {
-    classes.from(sourceSets.main.output.classesDirs)
-    release = 11
-    jdk = javaToolchains.compilerFor(java.toolchain).map { it.metadata.installationPath }
-    report = layout.buildDirectory.file('reports/java-api.txt')
+// Writes a second jar that runs on Java 11. The build stops at JDK calls that cannot be converted.
+downgrader {
+    separateTargets = [11]
+    replacementPackage = "dev.nyven.nyktos.${project.name}.jdk"
 }
 
 tasks.named('check') {
-    dependsOn checkJavaApi, 'javadoc'
-    dependsOn gradle.includedBuild('build-logic').task(':check')
+    dependsOn 'downgradeJava11', 'javadoc'
 }

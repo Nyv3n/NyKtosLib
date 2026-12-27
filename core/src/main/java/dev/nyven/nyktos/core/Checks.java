@@ -1,6 +1,7 @@
 package dev.nyven.nyktos.core;
 
 import java.time.Duration;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -32,6 +33,7 @@ public final class Checks {
      * @throws NullPointerException if {@code value} is {@code null}, with the message
      *                              {@code Parameter '<name>' must not be null}
      */
+    @Contract("null, _ -> fail")
     public static <T> T checkParameterNotNull(@Nullable T value, String name) {
         if (value == null) {
             throw new NullPointerException("Parameter '" + name + "' must not be null");
@@ -52,6 +54,7 @@ public final class Checks {
      * @throws NullPointerException if the array or an element is {@code null}; for an element the message is
      *                              {@code Parameter '<name>[<index>]' must not be null}
      */
+    @Contract("null, _ -> fail")
     public static <T> T[] checkParameterElementsNotNull(@Nullable T @Nullable [] elements, String name) {
         T[] checked = checkParameterNotNull(elements, name);
         for (int i = 0; i < checked.length; i++) {
@@ -72,6 +75,7 @@ public final class Checks {
      * @throws IllegalArgumentException if {@code value} is empty, with the message
      *                                  {@code Parameter '<name>' must not be empty}
      */
+    @Contract("null, _ -> fail")
     public static String checkParameterNotEmpty(@Nullable String value, String name) {
         String checked = checkParameterNotNull(value, name);
         if (checked.isEmpty()) {
@@ -94,6 +98,7 @@ public final class Checks {
      * @throws IllegalArgumentException if there is no element, with the message
      *                                  {@code Parameter '<name>' must not be empty}
      */
+    @Contract("null, _ -> fail")
     public static <C extends Iterable<?>> C checkParameterNotEmpty(@Nullable C value, String name) {
         C checked = checkParameterNotNull(value, name);
         if (!checked.iterator().hasNext()) {
@@ -116,6 +121,7 @@ public final class Checks {
      * @throws IllegalArgumentException if no allowed value equals it, with the message
      *                                  {@code Parameter '<name>' must be one of <allowed>: <value>}
      */
+    @Contract("null, _, _ -> fail")
     public static <T> T checkParameterOneOf(@Nullable T value, Iterable<T> allowed, String name) {
         T checked = checkParameterNotNull(value, name);
         for (T candidate : allowed) {
@@ -152,6 +158,7 @@ public final class Checks {
      * @throws IllegalArgumentException if {@code value} is negative, with the message
      *                                  {@code Parameter '<name>' must not be negative: <value>}
      */
+    @Contract("null, _ -> fail")
     public static Duration checkParameterNotNegative(@Nullable Duration value, String name) {
         Duration checked = checkParameterNotNull(value, name);
         if (checked.isNegative()) {
@@ -200,6 +207,7 @@ public final class Checks {
      * @throws IllegalArgumentException if {@code value} is zero or negative, with the message
      *                                  {@code Parameter '<name>' must be positive: <value>}
      */
+    @Contract("null, _ -> fail")
     public static Duration checkParameterPositive(@Nullable Duration value, String name) {
         Duration checked = checkParameterNotNull(value, name);
         if (checked.isNegative() || checked.isZero()) {
@@ -218,6 +226,7 @@ public final class Checks {
      * @throws NullPointerException if {@code value} is {@code null}, with the message
      *                              {@code Function '<name>' must not return null}
      */
+    @Contract("null, _ -> fail")
     public static <T> T checkReturnedNotNull(@Nullable T value, String name) {
         if (value == null) {
             throw new NullPointerException("Function '" + name + "' must not return null");

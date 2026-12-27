@@ -1,0 +1,24 @@
+pluginManagement {
+    includeBuild 'build-logic'
+}
+
+plugins {
+    // Downloads the pinned JDK on machines that do not have it.
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'nyktoslib'
+
+include 'core'
+
+// Private, not part of the public repository.
+if (file('style-tests').directory) {
+    include 'style-tests'
+}

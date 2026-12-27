@@ -1,0 +1,49 @@
+// Settings of a module that is part of the library.
+import dev.nyven.nyktos.build.CheckJavaApi
+
+plugins {
+    id 'nyktos.java-base'
+}
+
+def libs = extensions.getByType(VersionCatalogsExtension).named('libs')
+
+base {
+    archivesName = "nyktoslib-${project.name}"
+}
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+dependencies {
+    // Read by the compiler and the IDE only, so nothing is needed at run time.
+    compileOnlyApi libs.findLibrary('jetbrains-annotations').get()
+    testCompileOnly libs.findLibrary('jetbrains-annotations').get()
+}
+
+tasks.named('compileJava', JavaCompile) {
+    options.compilerArgs.add('-Werror')
+}
+
+tasks.named('javadoc', Javadoc) {
+    options.encoding = 'UTF-8'
+    options.addBooleanOption('Xdoclint:all', true)
+    options.addBooleanOption('Werror', true)
+    // The javadoc tool fails when a module has nothing but package descriptions.
+    onlyIf('the module has a type to document') { source.any { it.name != 'package-info.java' } }
+}
+
+// The library runs on Java 11 after conversion. The compiler only knows Java 21, so this task finds
+// calls to newer JDK methods.
+def checkJavaApi = tasks.register('checkJavaApi', CheckJavaApi) {
+    classes.from(sourceSets.main.output.classesDirs)
+    release = 11
+    jdk = javaToolchains.compilerFor(java.toolchain).map { it.metadata.installationPath }
+    report = layout.buildDirectory.file('reports/java-api.txt')
+}
+
+tasks.named('check') {
+    dependsOn checkJavaApi, 'javadoc'
+    dependsOn gradle.includedBuild('build-logic').task(':check')
+}

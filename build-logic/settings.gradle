@@ -1,6 +1,7 @@
 dependencyResolutionManagement {
     repositories {
         mavenCentral()
+        gradlePluginPortal()
         // The Java Downgrader is published as a GitHub release.
         ivy {
             url = 'https://github.com/Nyv3n/NyktosJavaDowngrader/releases/download'

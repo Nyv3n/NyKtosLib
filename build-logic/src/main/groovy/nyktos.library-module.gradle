@@ -2,6 +2,7 @@
 plugins {
     id 'nyktos.java-base'
     id 'dev.nyven.nyktos.downgrader'
+    id 'net.ltgt.errorprone'
 }
 
 def libs = extensions.getByType(VersionCatalogsExtension).named('libs')
@@ -19,10 +20,25 @@ dependencies {
     // Read by the compiler and the IDE only, so nothing is needed at run time.
     compileOnlyApi libs.findLibrary('jetbrains-annotations').get()
     testCompileOnly libs.findLibrary('jetbrains-annotations').get()
+
+    // Run inside the compiler only.
+    errorprone libs.findLibrary('errorprone-core').get()
+    errorprone libs.findLibrary('nullaway').get()
 }
 
 tasks.named('compileJava', JavaCompile) {
     options.compilerArgs.add('-Werror')
+    // Only the null check: everything in our packages is not null unless it is marked with @Nullable.
+    options.errorprone {
+        disableAllChecks = true
+        error('NullAway')
+        option('NullAway:AnnotatedPackages', 'dev.nyven.nyktos')
+    }
+}
+
+// The null check is for the code of the library.
+tasks.named('compileTestJava', JavaCompile) {
+    options.errorprone.enabled = false
 }
 
 tasks.named('javadoc', Javadoc) {

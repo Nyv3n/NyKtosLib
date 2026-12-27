@@ -18,7 +18,7 @@ rootProject.name = 'nyktoslib'
 
 include 'core'
 
-// Private, not part of the public repository.
-if (file('style-tests').directory) {
-    include 'style-tests'
+// Optional modules that exist only on this machine.
+if (file('local.settings.gradle').exists()) {
+    apply from: 'local.settings.gradle'
 }

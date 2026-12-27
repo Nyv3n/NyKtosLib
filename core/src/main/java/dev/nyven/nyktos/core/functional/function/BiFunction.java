@@ -32,6 +32,7 @@ public interface BiFunction<T1, T2, R>
      * @param after the function that is applied to the result of this one
      * @param <V>   the type of the final result
      * @return the combined function
+     * @throws NullPointerException if {@code after} is {@code null}
      */
     @Override
     default <V> BiFunction<T1, T2, V> andThen(java.util.function.Function<? super R, ? extends V> after) {

@@ -30,6 +30,7 @@ public interface BiConsumer<T1, T2>
      *
      * @param after the consumer that runs second
      * @return the combined consumer
+     * @throws NullPointerException if {@code after} is {@code null}
      */
     @Override
     default BiConsumer<T1, T2> andThen(java.util.function.BiConsumer<? super T1, ? super T2> after) {

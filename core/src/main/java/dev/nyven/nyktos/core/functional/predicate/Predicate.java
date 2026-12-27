@@ -28,6 +28,7 @@ public interface Predicate<T> extends ThrowingPredicate<T, RuntimeException>, ja
      *
      * @param other the predicate that is called second
      * @return the combined predicate
+     * @throws NullPointerException if {@code other} is {@code null}
      */
     @Override
     default Predicate<T> and(java.util.function.Predicate<? super T> other) {
@@ -41,6 +42,7 @@ public interface Predicate<T> extends ThrowingPredicate<T, RuntimeException>, ja
      *
      * @param other the predicate that is called second
      * @return the combined predicate
+     * @throws NullPointerException if {@code other} is {@code null}
      */
     @Override
     default Predicate<T> or(java.util.function.Predicate<? super T> other) {
@@ -64,6 +66,7 @@ public interface Predicate<T> extends ThrowingPredicate<T, RuntimeException>, ja
      * @param target the predicate to turn around
      * @param <T>    the type of the checked value
      * @return a predicate that holds exactly when {@code target} does not
+     * @throws NullPointerException if {@code target} is {@code null}
      */
     static <T> Predicate<T> not(java.util.function.Predicate<? super T> target) {
         Checks.checkParameterNotNull(target, "target");
@@ -78,6 +81,8 @@ public interface Predicate<T> extends ThrowingPredicate<T, RuntimeException>, ja
      * @param target the value to compare with, by its {@link Object#equals(Object)}
      * @param <T>    the type of the checked value
      * @return a predicate that holds for values equal to {@code target}
+     * @throws NullPointerException if {@code target} is {@code null}; thrown at once, not when the
+     *                              predicate is called
      */
     static <T> Predicate<T> isEqual(Object target) {
         Checks.checkParameterNotNull(target, "target");

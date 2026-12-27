@@ -31,6 +31,7 @@ public interface BiPredicate<T1, T2>
      *
      * @param other the predicate that is called second
      * @return the combined predicate
+     * @throws NullPointerException if {@code other} is {@code null}
      */
     @Override
     default BiPredicate<T1, T2> and(java.util.function.BiPredicate<? super T1, ? super T2> other) {
@@ -44,6 +45,7 @@ public interface BiPredicate<T1, T2>
      *
      * @param other the predicate that is called second
      * @return the combined predicate
+     * @throws NullPointerException if {@code other} is {@code null}
      */
     @Override
     default BiPredicate<T1, T2> or(java.util.function.BiPredicate<? super T1, ? super T2> other) {

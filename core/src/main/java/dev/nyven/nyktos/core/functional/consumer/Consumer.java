@@ -27,6 +27,7 @@ public interface Consumer<T> extends ThrowingConsumer<T, RuntimeException>, java
      *
      * @param after the consumer that runs second
      * @return the combined consumer
+     * @throws NullPointerException if {@code after} is {@code null}
      */
     @Override
     default Consumer<T> andThen(java.util.function.Consumer<? super T> after) {

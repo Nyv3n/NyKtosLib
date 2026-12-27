@@ -30,6 +30,7 @@ public interface Function<T, R>
      * @param after the function that is applied to the result of this one
      * @param <V>   the type of the final result
      * @return the combined function
+     * @throws NullPointerException if {@code after} is {@code null}
      */
     @Override
     default <V> Function<T, V> andThen(java.util.function.Function<? super R, ? extends V> after) {
@@ -43,6 +44,7 @@ public interface Function<T, R>
      * @param before the function that is applied first
      * @param <V>    the type of the argument of the combined function
      * @return the combined function
+     * @throws NullPointerException if {@code before} is {@code null}
      */
     @Override
     default <V> Function<V, R> compose(java.util.function.Function<? super V, ? extends T> before) {

@@ -16,7 +16,11 @@ import org.jetbrains.annotations.Nullable;
  * }</pre>
  *
  * <p>All messages have the form {@code Parameter '<name>' must ...} or {@code Function '<name>' must ...}.
- * The parameter {@code name} of the checks must not be {@code null} either.
+ * Every check of a parameter that can be {@code null} also rejects {@code null}, with the message
+ * {@code Parameter '<name>' must not be null}.
+ *
+ * <p>Only the value is checked, not the other parameters of a check. They must not be {@code null} either, but a
+ * {@code name} that is {@code null} only shows up as {@code 'null'} in the message.
  */
 public final class Checks {
 
@@ -52,7 +56,8 @@ public final class Checks {
      * @param <T>      the type of the elements
      * @return {@code elements} itself
      * @throws NullPointerException if the array or an element is {@code null}; for an element the message is
-     *                              {@code Parameter '<name>[<index>]' must not be null}
+     *                              {@code Parameter '<name>[<index>]' must not be null}, with the index of the
+     *                              first one
      */
     @Contract("null, _ -> fail")
     public static <T> T[] checkParameterElementsNotNull(@Nullable T @Nullable [] elements, String name) {
@@ -85,7 +90,7 @@ public final class Checks {
     }
 
     /**
-     * Checks that a list, set, map or anything else that can be iterated has at least one element.
+     * Checks that a list, a set or anything else that can be iterated has at least one element.
      *
      * <p>It creates an iterator to find out. Something that can be read only once, such as
      * {@code stream::iterator}, is used up afterwards; copy it first and check the copy.
@@ -113,13 +118,14 @@ public final class Checks {
      * <p>It compares with one allowed value after the other, so it is meant for a small number of them.
      *
      * @param value   the value
-     * @param allowed the allowed values
+     * @param allowed the allowed values; this is not checked, so {@code null} fails without a helpful message
      * @param name    the name of the parameter, for the message
      * @param <T>     the type of the value
      * @return {@code value}
      * @throws NullPointerException     if {@code value} is {@code null}
      * @throws IllegalArgumentException if no allowed value equals it, with the message
-     *                                  {@code Parameter '<name>' must be one of <allowed>: <value>}
+     *                                  {@code Parameter '<name>' must be one of <allowed>: <value>}, where
+     *                                  {@code <allowed>} is the {@link Object#toString()} of {@code allowed}
      */
     @Contract("null, _, _ -> fail")
     public static <T> T checkParameterOneOf(@Nullable T value, Iterable<T> allowed, String name) {

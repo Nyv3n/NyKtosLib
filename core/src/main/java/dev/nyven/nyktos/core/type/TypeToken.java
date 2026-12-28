@@ -206,9 +206,7 @@ public abstract class TypeToken<T> {
      */
     public ImmutableList<TypeToken<?>> typeArguments() {
         if (type instanceof ParameterizedType parameterized) {
-            // Not Detached::new: in the jar for Java 11, a method reference cannot reach what is private in another
-            // class, also not in a nested one.
-            return Lists.immutableOf(parameterized.getActualTypeArguments()).map(argument -> new Detached<>(argument));
+            return Lists.immutableOf(parameterized.getActualTypeArguments()).map(Detached::new);
         }
         return Lists.immutableOf();
     }

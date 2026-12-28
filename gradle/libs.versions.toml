@@ -6,7 +6,7 @@ errorprone-plugin = "5.2.0"
 jetbrains-annotations = "26.1.0"
 junit = "5.14.4"
 nullaway = "0.14.4"
-nyktos-downgrader = "0.1.0"
+nyktos-downgrader = "0.1.1"
 shadow = "9.6.1"
 
 [libraries]

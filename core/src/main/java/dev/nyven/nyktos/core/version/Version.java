@@ -6,6 +6,7 @@ import dev.nyven.nyktos.core.collections.Lists;
 import dev.nyven.nyktos.core.collections.MutableList;
 import dev.nyven.nyktos.core.result.Result;
 import dev.nyven.nyktos.core.result.Uncertain;
+import dev.nyven.nyktos.core.text.Ascii;
 import dev.nyven.nyktos.core.text.TextScanner;
 import java.util.Objects;
 import org.jetbrains.annotations.Nullable;
@@ -89,7 +90,7 @@ public final class Version implements Comparable<Version> {
     private static Result<ImmutableList<Integer>> readNumbers(TextScanner scanner, VersionErrorCode code) {
         MutableList<Integer> numbers = Lists.of();
         do {
-            String digits = scanner.peekWhile(Version::isDigit);
+            String digits = scanner.peekWhile(Ascii::isDigit);
             if (digits.isEmpty()) {
                 return Result.failure(scanner.expected(code, "a number"));
             }
@@ -126,16 +127,12 @@ public final class Version implements Comparable<Version> {
         return Result.success(Uncertain.of(parts.join(".")));
     }
 
-    private static boolean isDigit(char c) {
-        return c >= '0' && c <= '9';
-    }
-
     private static boolean isPartOfSuffix(char c) {
-        return isDigit(c) || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '-';
+        return Ascii.isDigit(c) || Ascii.isLetter(c) || c == '-';
     }
 
     private static boolean isNumber(String part) {
-        return part.chars().allMatch(c -> isDigit((char) c));
+        return part.chars().allMatch(Ascii::isDigit);
     }
 
     private static boolean hasLeadingZero(String digits) {

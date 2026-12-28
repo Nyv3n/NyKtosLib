@@ -3,6 +3,7 @@ package dev.nyven.nyktos.core.result;
 import dev.nyven.nyktos.core.Checks;
 import dev.nyven.nyktos.core.collections.ImmutableList;
 import dev.nyven.nyktos.core.collections.Lists;
+import dev.nyven.nyktos.core.text.Ascii;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -117,8 +118,7 @@ public final class ErrorPath {
     }
 
     private static boolean isSimple(String key) {
-        return key.chars().allMatch(c -> c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
-                || c == '_' || c == '-');
+        return key.chars().allMatch(c -> Ascii.isLetter(c) || Ascii.isDigit(c) || c == '_' || c == '-');
     }
 
     /** One part of a path: a key or a position in a list. */

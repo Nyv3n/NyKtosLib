@@ -1,6 +1,7 @@
 package dev.nyven.nyktos.core.owner;
 
 import dev.nyven.nyktos.core.Checks;
+import dev.nyven.nyktos.core.text.Ascii;
 
 /**
  * The id of the mod that something belongs to, for example an error, a registry entry or a log message.
@@ -37,20 +38,16 @@ public record OwnerId(String value) {
      */
     public static boolean isValid(String value) {
         Checks.checkParameterNotNull(value, "value");
-        if (value.isEmpty() || value.length() > MAX_LENGTH || !isLetter(value.charAt(0))) {
+        if (value.isEmpty() || value.length() > MAX_LENGTH || !Ascii.isLowerCaseLetter(value.charAt(0))) {
             return false;
         }
         for (int i = 1; i < value.length(); i++) {
             char c = value.charAt(i);
-            if (!isLetter(c) && (c < '0' || c > '9') && c != '_' && c != '-') {
+            if (!Ascii.isLowerCaseLetter(c) && !Ascii.isDigit(c) && c != '_' && c != '-') {
                 return false;
             }
         }
         return true;
-    }
-
-    private static boolean isLetter(char c) {
-        return c >= 'a' && c <= 'z';
     }
 
     /**

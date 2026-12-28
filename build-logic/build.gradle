@@ -9,4 +9,5 @@ java {
 dependencies {
     implementation libs.errorprone.plugin
     implementation libs.nyktos.downgrader
+    implementation libs.shadow.plugin
 }

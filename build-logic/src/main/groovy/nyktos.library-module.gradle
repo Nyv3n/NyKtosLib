@@ -3,6 +3,7 @@ plugins {
     id 'nyktos.java-base'
     id 'dev.nyven.nyktos.downgrader'
     id 'net.ltgt.errorprone'
+    id 'com.gradleup.shadow'
 }
 
 def libs = extensions.getByType(VersionCatalogsExtension).named('libs')
@@ -14,6 +15,18 @@ base {
 java {
     withSourcesJar()
     withJavadocJar()
+}
+
+// Libraries that a module brings along: they go into its jar, moved to our own package. The module names them
+// with 'bundled' and sets the new package and the place of the licence at its task 'shadowJar'. What they depend on
+// is not taken along by itself, so that nothing gets into the jar unnoticed.
+configurations {
+    bundled {
+        transitive = false
+        canBeConsumed = false
+    }
+    compileOnly.extendsFrom bundled
+    testImplementation.extendsFrom bundled
 }
 
 dependencies {
@@ -49,8 +62,30 @@ tasks.named('javadoc', Javadoc) {
     onlyIf('the module has a type to document') { source.any { it.name != 'package-info.java' } }
 }
 
+// Without the bundled libraries. Only an intermediate step.
+tasks.named('jar') {
+    archiveClassifier = 'plain'
+}
+
+tasks.named('shadowJar') {
+    archiveClassifier = ''
+    configurations = [project.configurations.bundled]
+    // The module description of a bundled library names its old packages.
+    exclude 'module-info.class', 'META-INF/maven/**'
+}
+
+// Other modules get the finished jar too, otherwise the bundled libraries would be missing there.
+['apiElements', 'runtimeElements'].each {
+    configurations.named(it) {
+        outgoing.artifacts.clear()
+        outgoing.variants.clear()
+        outgoing.artifact(tasks.named('shadowJar'))
+    }
+}
+
 // Writes a second jar that runs on Java 11. The build stops at JDK calls that cannot be converted.
 downgrader {
+    jarTask = 'shadowJar'
     separateTargets = [11]
     replacementPackage = "dev.nyven.nyktos.${project.name}.jdk"
 }

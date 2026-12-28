@@ -2,4 +2,15 @@ plugins {
     id 'nyktos.library-module'
 }
 
-description = 'The base of NyKtosLib. Needs neither Minecraft nor any other library.'
+description = 'The base of NyKtosLib. Needs neither Minecraft nor any other installed library.'
+
+dependencies {
+    bundled libs.caffeine
+}
+
+tasks.named('shadowJar') {
+    relocate 'com.github.benmanes.caffeine', 'dev.nyven.nyktos.core.bundled.caffeine'
+    filesMatching('META-INF/LICENSE') {
+        path = 'META-INF/licenses/caffeine/LICENSE'
+    }
+}

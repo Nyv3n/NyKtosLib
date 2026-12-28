@@ -4,6 +4,7 @@ import dev.nyven.nyktos.core.Checks;
 import dev.nyven.nyktos.core.collections.ImmutableList;
 import dev.nyven.nyktos.core.collections.Lists;
 import dev.nyven.nyktos.core.owner.OwnerId;
+import dev.nyven.nyktos.core.text.LineBreaks;
 import java.util.Objects;
 import org.jetbrains.annotations.Nullable;
 
@@ -283,11 +284,10 @@ public sealed interface Error {
          */
         @Override
         public String toString() {
-            String text = code.name()
+            return LineBreaks.escape(code.name()
                     + (path == null ? "" : " at " + path)
                     + (owner == null ? "" : " (" + owner + ")")
-                    + ": " + message;
-            return text.replace("\r\n", "\\n").replace("\n", "\\n").replace("\r", "\\n");
+                    + ": " + message);
         }
     }
 

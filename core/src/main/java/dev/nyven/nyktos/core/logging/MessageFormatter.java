@@ -4,6 +4,7 @@ import dev.nyven.nyktos.core.Checks;
 import dev.nyven.nyktos.core.result.Error;
 import dev.nyven.nyktos.core.result.ForeignCode;
 import dev.nyven.nyktos.core.result.Uncertain;
+import dev.nyven.nyktos.core.text.LineBreaks;
 import java.lang.reflect.Array;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -72,7 +73,8 @@ public final class MessageFormatter {
         StringBuilder text = new StringBuilder(error.message());
         for (Error.Single part : error.errors()) {
             text.append("\n  ").append(lineOf(part));
-            part.cause().ifPresent(cause -> text.append("\n    caused by ").append(singleLine(render(cause))));
+            part.cause().ifPresent(cause ->
+                    text.append("\n    caused by ").append(LineBreaks.escape(render(cause))));
         }
         return new Message(text.toString(), text.toString(), Uncertain.empty());
     }
@@ -108,7 +110,7 @@ public final class MessageFormatter {
 
     /** The code of an error belongs to a mod, and its name can fail. Everything else is text. */
     private static String lineOf(Error.Single error) {
-        return ForeignCode.run(error::toString).orElseGet(failure -> singleLine(note("name", failure)
+        return ForeignCode.run(error::toString).orElseGet(failure -> LineBreaks.escape(note("name", failure)
                 + error.path().map(path -> " at " + path).orElse("")
                 + error.owner().map(owner -> " (" + owner + ")").orElse("")
                 + ": " + error.message()));
@@ -125,16 +127,6 @@ public final class MessageFormatter {
         return failure.errors().first().flatMap(Error.Single::cause)
                 .map(thrown -> "[" + method + " threw " + thrown.getClass().getName() + "]")
                 .orElse("[" + method + " returned null]");
-    }
-
-    /**
-     * Writes line breaks as the two characters {@code \n}, so that a text stays on one line.
-     *
-     * @param text the text
-     * @return the text without line breaks
-     */
-    static String singleLine(String text) {
-        return text.replace("\r\n", "\\n").replace("\n", "\\n").replace("\r", "\\n");
     }
 
     /**

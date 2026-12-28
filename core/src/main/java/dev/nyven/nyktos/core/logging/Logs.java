@@ -15,6 +15,7 @@ import dev.nyven.nyktos.core.result.ForeignCode;
 import dev.nyven.nyktos.core.result.Result;
 import dev.nyven.nyktos.core.result.Uncertain;
 import dev.nyven.nyktos.core.result.Unit;
+import dev.nyven.nyktos.core.text.LineBreaks;
 import java.time.Clock;
 import java.time.Duration;
 import org.jetbrains.annotations.Nullable;
@@ -502,7 +503,7 @@ public final class Logs implements AutoCloseable {
     }
 
     private static void writeFailure(String what, Error error) {
-        System.err.println(what + ": " + MessageFormatter.singleLine(error.message()));
+        System.err.println(what + ": " + LineBreaks.escape(error.message()));
     }
 
     private void end(ImmutableList<ListenerWorker> ending, Duration timeout) {

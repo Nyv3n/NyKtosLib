@@ -554,8 +554,8 @@ public final class Cache<K, V> {
         private final LongAdder evictions = new LongAdder();
         private final LongAdder evictedWeight = new LongAdder();
 
-        /** Not private: on Java 11 a method reference cannot reach a private method of another class. */
-        CacheStats stats() {
+        /** Returns the counts at this moment. */
+        private CacheStats stats() {
             return new CacheStats(hits.sum(), misses.sum(), loads.sum(), failedLoads.sum(),
                     Duration.ofNanos(loadNanos.sum()), evictions.sum(), evictedWeight.sum());
         }

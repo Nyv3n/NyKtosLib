@@ -124,7 +124,7 @@ public final class MessageFormatter {
      * @return the text, for example {@code [toString threw java.lang.IllegalStateException]}
      */
     static String note(String method, Error failure) {
-        return failure.errors().first().flatMap(Error.Single::cause)
+        return ForeignCode.thrown(failure)
                 .map(thrown -> "[" + method + " threw " + thrown.getClass().getName() + "]")
                 .orElse("[" + method + " returned null]");
     }

@@ -402,7 +402,7 @@ final class ConcurrentRegistry<K, V> implements Registry.Managed<K, V> {
     }
 
     private void report(OwnerId owner, Error failure) {
-        Throwable cause = failure.errors().get(0).cause().orElseThrow();
+        Throwable cause = ForeignCode.thrown(failure).orElseThrow();
         Error error = Error.of(RegistryErrorCode.LISTENER_FAILED,
                 "A listener of the registry " + name + " failed: " + failure.message(), cause).attributeTo(owner);
         // Nobody is left who could be told that the handler failed too.

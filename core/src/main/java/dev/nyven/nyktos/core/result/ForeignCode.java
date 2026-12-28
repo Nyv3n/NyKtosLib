@@ -65,6 +65,18 @@ public final class ForeignCode {
     }
 
     /**
+     * Gets the exception that code of a mod threw out of the failure that {@code run} returned for it, for example
+     * {@link #run(ThrowingRunnable)}.
+     *
+     * @param failure the error of the result
+     * @return what the code threw, or nothing if the code returned {@code null} instead
+     */
+    public static Uncertain<Throwable> thrown(Error failure) {
+        Checks.checkParameterNotNull(failure, "failure");
+        return failure.errors().first().flatMap(Error.Single::cause);
+    }
+
+    /**
      * Does what has to be done before something that was thrown is turned into an error: passes a
      * {@link VirtualMachineError} on, except a {@link StackOverflowError}, and sets the interrupt flag of the thread
      * again after an {@link InterruptedException}.

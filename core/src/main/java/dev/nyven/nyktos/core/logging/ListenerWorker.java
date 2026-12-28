@@ -329,7 +329,7 @@ final class ListenerWorker implements LogSubscription {
             Thread.interrupted();
         }
         result.inspectError(error ->
-                report("The log listener {} has failed", listenerName, error.errors().get(0).cause().orNull()));
+                report("The log listener {} has failed", listenerName, ForeignCode.thrown(error).orNull()));
         return result.failed();
     }
 

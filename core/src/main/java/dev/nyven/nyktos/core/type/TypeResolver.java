@@ -150,8 +150,9 @@ final class TypeResolver {
         if (!(type instanceof Class<?> raw)) {
             return false;
         }
+        // Static first: on Java 11, isMemberClass fails if another nested class does not exist on this server.
         return raw.getTypeParameters().length > 0
-                || raw.isMemberClass() && !Modifier.isStatic(raw.getModifiers()) && isRaw(raw.getDeclaringClass());
+                || !Modifier.isStatic(raw.getModifiers()) && raw.isMemberClass() && isRaw(raw.getDeclaringClass());
     }
 
     /** Adds what the variables of a class stand for, and those of the classes around it. */

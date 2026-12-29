@@ -76,9 +76,7 @@ record FieldTarget(MemberInfo info, MethodHandle getter, Uncertain<MethodHandle>
      * @return the value, or a failure with {@link ReflectErrorCode#NULL_VALUE}
      */
     Result<Object> required(@Nullable Object object) {
-        Uncertain<Object> value = read(object);
-        return value.present() ? value.result()
-                : Result.failure(Error.of(ReflectErrorCode.NULL_VALUE, "'" + info + "' is null"));
+        return read(object).result(() -> Error.of(ReflectErrorCode.NULL_VALUE, "'" + info + "' is null"));
     }
 
     /**

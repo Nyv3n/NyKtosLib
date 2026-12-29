@@ -48,11 +48,11 @@ record CallTarget(MemberInfo info, MethodHandle handle) {
     static Result<CallTarget> constructor(TypeToken<?> owner, ImmutableList<Class<?>> parameters) {
         Class<?> type = owner.rawType();
         return MemberSearch.constructor(type, parameters)
-                .flatMap(constructor -> MemberSearch.read(owner.toString(), () -> MemberInfo.of(constructor, owner)))
-                .flatMap(info -> Modifier.isAbstract(type.getModifiers()) || Enum.class.isAssignableFrom(type)
-                        ? Result.failure(Error.of(ReflectErrorCode.NOT_INSTANTIABLE,
+                .flatMap(constructor -> MemberSearch.described(constructor, owner))
+                .filter(info -> !Modifier.isAbstract(type.getModifiers()) && !Enum.class.isAssignableFrom(type),
+                        info -> Error.of(ReflectErrorCode.NOT_INSTANTIABLE,
                                 "'" + info + "' cannot create an object, because the class is abstract or an enum"))
-                        : openCall(info));
+                .flatMap(CallTarget::openCall);
     }
 
     /**
@@ -76,8 +76,8 @@ record CallTarget(MemberInfo info, MethodHandle handle) {
      * @return the value, the same failure, or a failure with {@link ReflectErrorCode#NULL_VALUE}
      */
     <R> Result<R> required(Result<Uncertain<R>> returned) {
-        return returned.flatMap(value -> value.present() ? value.result()
-                : Result.failure(Error.of(ReflectErrorCode.NULL_VALUE, "'" + info + "' returned null")));
+        return returned.flatMap(value -> value.result(
+                () -> Error.of(ReflectErrorCode.NULL_VALUE, "'" + info + "' returned null")));
     }
 
     /**

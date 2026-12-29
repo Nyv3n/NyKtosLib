@@ -12,6 +12,7 @@ import dev.nyven.nyktos.core.result.Result;
 import dev.nyven.nyktos.core.result.Uncertain;
 import dev.nyven.nyktos.core.type.TypeToken;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Executable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
@@ -40,7 +41,7 @@ final class MemberSearch {
         return findFirst(fieldOrder(owner), type -> {
             String translated = Checks.checkReturnedNotNull(names.field(type, name), "names");
             return declaredFields(type).map(fields -> fields.find(field -> field.getName().equals(translated)));
-        }).flatMap(found -> found.result(noSuchMember(owner, "field '" + name + "'")));
+        }).flatMap(found -> found.result(() -> noSuchMember(owner, "field '" + name + "'")));
     }
 
     /**
@@ -56,9 +57,9 @@ final class MemberSearch {
         return findFirst(methodOrder(owner), type -> {
             String translated = Checks.checkReturnedNotNull(names.method(type, name, parameters), "names");
             return declaredMethods(type, owner).map(methods -> methods.find(method ->
-                    method.getName().equals(translated)
-                            && Lists.immutableOf(method.getParameterTypes()).equals(parameters)));
-        }).flatMap(found -> found.result(noSuchMember(owner, "method '" + name + parameterText(parameters) + "'")));
+                    method.getName().equals(translated) && hasParameters(method, parameters)));
+        }).flatMap(found -> found.result(
+                () -> noSuchMember(owner, "method '" + name + parameterText(parameters) + "'")));
     }
 
     /**
@@ -70,8 +71,8 @@ final class MemberSearch {
      */
     static Result<Constructor<?>> constructor(Class<?> owner, ImmutableList<Class<?>> parameters) {
         return constructors(owner)
-                .map(all -> all.find(found -> Lists.immutableOf(found.getParameterTypes()).equals(parameters)))
-                .flatMap(found -> found.result(noSuchMember(owner, "constructor " + parameterText(parameters))));
+                .map(all -> all.find(found -> hasParameters(found, parameters)))
+                .flatMap(found -> found.result(() -> noSuchMember(owner, "constructor " + parameterText(parameters))));
     }
 
     /**
@@ -121,18 +122,25 @@ final class MemberSearch {
      */
     static Result<MemberInfo> fitting(Member member, TypeToken<?> owner, boolean isStatic, RequestedType requested,
             Predicate<TypeToken<?>> accepts) {
-        return read(owner.toString(), () -> MemberInfo.of(member, owner)).flatMap(info -> {
-            if (info.isStatic() != isStatic) {
-                return Result.failure(Error.of(ReflectErrorCode.WRONG_KIND, "'" + info
-                        + (isStatic ? "' is not static, but was searched as static"
-                                : "' is static, but was searched as not static")));
-            }
-            if (!accepts.test(info.type())) {
-                return Result.failure(Error.of(ReflectErrorCode.TYPE_MISMATCH,
-                        "'" + info + "' has the type " + info.type() + ", not " + requested));
-            }
-            return Result.success(info);
-        });
+        return described(member, owner)
+                .filter(info -> info.isStatic() == isStatic,
+                        info -> Error.of(ReflectErrorCode.WRONG_KIND, "'" + info
+                                + (isStatic ? "' is not static, but was searched as static"
+                                        : "' is static, but was searched as not static")))
+                .filter(info -> accepts.test(info.type()),
+                        info -> Error.of(ReflectErrorCode.TYPE_MISMATCH,
+                                "'" + info + "' has the type " + info.type() + ", not " + requested));
+    }
+
+    /**
+     * Describes a member that was found, as it is seen from the type it was searched in.
+     *
+     * @param member the field, method or constructor
+     * @param owner  the type it was searched in
+     * @return the description, or a failure with {@link ReflectErrorCode#MISSING_CLASS}
+     */
+    static Result<MemberInfo> described(Member member, TypeToken<?> owner) {
+        return read(owner.toString(), () -> MemberInfo.of(member, owner));
     }
 
     /**
@@ -190,6 +198,11 @@ final class MemberSearch {
         boolean inherits = type == owner || !type.isInterface();
         return read(type.getTypeName(), () -> Lists.immutableOf(type.getDeclaredMethods()).filter(method ->
                 !method.isSynthetic() && (inherits || !Modifier.isStatic(method.getModifiers()))));
+    }
+
+    /** Whether a method or constructor has exactly these parameter classes. */
+    private static boolean hasParameters(Executable executable, ImmutableList<Class<?>> parameters) {
+        return Lists.immutableOf(executable.getParameterTypes()).equals(parameters);
     }
 
     /** Searches one class after the other, and stops at the first one that has the member or cannot be read. */

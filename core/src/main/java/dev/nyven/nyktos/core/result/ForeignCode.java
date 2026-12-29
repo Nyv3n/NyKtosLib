@@ -83,7 +83,7 @@ public final class ForeignCode {
      *
      * @param thrown what was caught
      */
-    static void letFatalThrough(Throwable thrown) {
+    public static void letFatalThrough(Throwable thrown) {
         if (thrown instanceof VirtualMachineError fatal && !(thrown instanceof StackOverflowError)) {
             throw fatal;
         }

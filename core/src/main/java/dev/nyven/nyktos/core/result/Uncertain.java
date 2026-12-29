@@ -92,6 +92,19 @@ public sealed interface Uncertain<T> {
     Result<T> result(Error ifAbsent);
 
     /**
+     * Turns the absence into a failure with an error that is only made if there is no value.
+     *
+     * <p>Better than {@link #result(Error)} if making the error costs something, for example because its
+     * message is put together.
+     *
+     * @param ifAbsent makes the error; not called if there is a value
+     * @param <X>      the exception the function may throw
+     * @return the value, or a failure with the error of {@code ifAbsent}
+     * @throws X if {@code ifAbsent} throws it
+     */
+    <X extends Exception> Result<T> result(ThrowingSupplier<? extends Error, X> ifAbsent) throws X;
+
+    /**
      * Checks whether there is a value.
      *
      * @return whether there is one
@@ -243,6 +256,12 @@ public sealed interface Uncertain<T> {
         }
 
         @Override
+        public <X extends Exception> Result<T> result(ThrowingSupplier<? extends Error, X> ifAbsent) throws X {
+            Checks.checkParameterNotNull(ifAbsent, "ifAbsent");
+            return Result.success(value);
+        }
+
+        @Override
         public boolean present() {
             return true;
         }
@@ -333,6 +352,12 @@ public sealed interface Uncertain<T> {
         public Result<T> result(Error ifAbsent) {
             Checks.checkParameterNotNull(ifAbsent, "ifAbsent");
             return Result.failure(ifAbsent);
+        }
+
+        @Override
+        public <X extends Exception> Result<T> result(ThrowingSupplier<? extends Error, X> ifAbsent) throws X {
+            Checks.checkParameterNotNull(ifAbsent, "ifAbsent");
+            return Result.failure(Checks.checkReturnedNotNull(ifAbsent.get(), "ifAbsent"));
         }
 
         @Override
